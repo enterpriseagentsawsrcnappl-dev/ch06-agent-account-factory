@@ -14,8 +14,8 @@ class Settings(BaseSettings):
     aws_region: str = "us-east-1"
     landing_zone: str = "simulated"          # "simulated" (offline) or "aws" (Service Catalog; not exercised in tests)
     service_catalog_product_id: str | None = None
-    drift_scan_hours: int = 6                # PRD: guardrail drift is detected within 24 hours
-    provision_budget_minutes: int = 30       # PRD: a new account is ready in under 30 minutes
+    drift_scan_hours: int = 6                # Requirement: guardrail drift is detected within 24 hours
+    provision_budget_minutes: int = 30       # Requirement: a new account is ready in under 30 minutes
 
 
 @lru_cache

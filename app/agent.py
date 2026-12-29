@@ -1,6 +1,6 @@
 """Account factory workflow (LangGraph) and the landing-zone assistant (plain loop).
 
-The factory is a workflow with an approval gate, so it is a StateGraph. The PRD says the factory itself
+The factory is a workflow with an approval gate, so it is a StateGraph. The factory itself
 is not model-driven, and no model is called here:
 
   START -> gate --(approved)--> provision -> guardrails -> logging -> inventory -> verify --(all present)--> END (ready)

@@ -5,10 +5,55 @@ engineer approves it, the factory provisions it, applies the standard guardrails
 registers it in a tag inventory, and verifies every guardrail before reporting it ready. A drift scan finds
 guardrails that were removed later. A read-only assistant answers landing-zone questions with citations.
 
-PRD: [PRD-CH06-AGENT-ACCOUNT-FACTORY](../../../PRDs/PRD-CH06-AGENT-ACCOUNT-FACTORY.md)
-
-The PRD says the factory is a workflow, not a model-driven agent, and no model is called on that path.
+The factory is a workflow, not a model-driven agent, and no model is called on that path.
 Account metadata only; no customer data.
+
+## Architecture and flow diagrams
+
+Full diagrams, each with a short description, are in `docs/`: [architecture](docs/architecture.md), [request flow](docs/request-flow.md), [agentic flow](docs/agentic-flow.md), [MCP and agent invocations](docs/mcp-agent-invocations.md).
+
+```mermaid
+flowchart LR
+  API["REST API app/main.py"] --> Factory["AccountFactory app/agent.py"]
+  API --> Assistant["LandingZoneAssistant app/agent.py"]
+  Factory --> Tools["app/tools.py"]
+  Tools --> Store["app/store.py Store"]
+```
+
+```mermaid
+sequenceDiagram
+  participant L as Team lead
+  participant API as app/main.py
+  participant F as AccountFactory
+  L->>API: POST /v1/account-requests/{id}/provision
+  API->>F: provision(request_id)
+  F-->>API: ready, awaiting_approval or failed
+  API-->>L: ProvisionOut
+```
+
+```mermaid
+stateDiagram-v2
+  [*] --> Gate
+  Gate --> Provision: approved
+  Gate --> Hold: not approved
+  Provision --> Verify
+  Verify --> Ready: no missing guardrails
+  Verify --> Quarantine: guardrails missing
+  Ready --> [*]
+  Quarantine --> [*]
+  Hold --> [*]
+```
+
+```mermaid
+sequenceDiagram
+  participant H as MCP host
+  participant MCP as app/mcp_server.py
+  participant A as LandingZoneAssistant
+  H->>MCP: landing_zone.ask(question)
+  MCP->>A: ask(question), docs:read only
+  A-->>MCP: answer with citation
+  MCP-->>H: result
+```
 
 ## Architecture
 
@@ -102,5 +147,5 @@ Run on this machine: `/health/live` and `/health/ready` returned 200. A request 
 - AWS Step Functions: LangGraph plays the workflow role.
 - Amazon Bedrock invocation logging and the optional Bedrock assistant (`BedrockModel`): code only; not called.
 - The 30-minute and 24-hour criteria measured against a real account; the drift scan against real Config or Organizations data.
-- Custom network design is out of scope in the PRD.
+- Custom network design is out of scope.
 - Production readiness is not claimed.

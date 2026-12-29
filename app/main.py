@@ -27,7 +27,7 @@ app = FastAPI(
     version="0.1.0",
     description="Provisions a governed agent-team account as a LangGraph workflow with an approval gate, "
                 "automated guardrail checks and drift scans. A read-only assistant answers landing-zone "
-                "questions with citations. PRD: PRD-CH06-AGENT-ACCOUNT-FACTORY.",
+                "questions with citations.",
 )
 
 
